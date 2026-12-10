@@ -1,10 +1,10 @@
 <?php
 
-$host = $_ENV['MYSQLHOST'];
-$dbname = $_ENV['MYSQLDATABASE'];
-$user = $_ENV['MYSQLUSER'];
-$password = $_ENV['MYSQLPASSWORD'];
-$port = $_ENV['MYSQLPORT'];
+$host = getenv('MYSQLHOST');
+$dbname = getenv('MYSQLDATABASE');
+$user = getenv('MYSQLUSER');
+$password = getenv('MYSQLPASSWORD');
+$port = getenv('MYSQLPORT');
 
 try {
 
@@ -24,4 +24,3 @@ try {
     die("Error de conexión: " . $e->getMessage());
 
 }
-?>
