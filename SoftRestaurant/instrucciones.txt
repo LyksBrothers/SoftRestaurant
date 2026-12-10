@@ -1,0 +1,9 @@
+José Pablo López Donjuan - Restaurante en línea
+
+Enlace del proyecto: https://softrestaurant-production.up.railway.app
+
+Cambios realizados:
+1. Se renovó el diseño de la página principal con una apariencia moderna para restaurante, usando tonos blanco hueso, naranja suave y negro cálido.
+2. Se agregaron tarjetas para mostrar ventas del día, órdenes activas y mesas ocupadas.
+3. Se incorporaron accesos rápidos para nueva orden, mesas, menú y caja, además de una sección de actividad reciente.
+4. Se conectó el proyecto con PHP y una base de datos MySQL mediante PDO, dejando preparada la página para integrar funciones de reservaciones y administración.
