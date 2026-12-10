@@ -1,13 +1,15 @@
 <?php
-$host = "localhost";
-$dbname = "softrestaurant";
-$user = "root";
-$password = "";
+
+$host = $_ENV['MYSQLHOST'];
+$dbname = $_ENV['MYSQLDATABASE'];
+$user = $_ENV['MYSQLUSER'];
+$password = $_ENV['MYSQLPASSWORD'];
+$port = $_ENV['MYSQLPORT'];
 
 try {
 
     $conexion = new PDO(
-        "mysql:host=$host;dbname=$dbname;charset=utf8",
+        "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8",
         $user,
         $password
     );
