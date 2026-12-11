@@ -11,3 +11,5 @@ COPY . /var/www/html/
 RUN chown -R www-data:www-data /var/www/html
 
 EXPOSE 80
+
+# Build con Dockerfile (el servicio ahora usa el builder DOCKERFILE)
