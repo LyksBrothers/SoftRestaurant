@@ -12,5 +12,10 @@ RUN chown -R www-data:www-data /var/www/html
 
 EXPOSE 80
 
-# Build con Dockerfile (el servicio ahora usa el builder DOCKERFILE)
-CMD ["sh","-c","echo MPM-BEFORE: $(ls /etc/apache2/mods-enabled | grep mpm | tr '\\n' ' '); rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*; a2enmod mpm_prefork >/dev/null 2>&1; echo MPM-AFTER: $(ls /etc/apache2/mods-enabled | grep mpm | tr '\\n' ' '); exec apache2-foreground"]
+# El esquema y los scripts de arranque viven fuera del directorio web
+RUN mv /var/www/html/softrestaurant.sql /opt/softrestaurant.sql \
+ && mv /var/www/html/init-db.php /opt/init-db.php \
+ && mv /var/www/html/start.sh /opt/start.sh \
+ && chmod +x /opt/start.sh
+
+CMD ["/opt/start.sh"]
