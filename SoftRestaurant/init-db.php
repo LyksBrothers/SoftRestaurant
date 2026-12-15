@@ -60,6 +60,19 @@ try {
         $c->commit();
         echo "SEED-OK\n";
     }
+
+    // Limpieza única: deja el sistema sin órdenes, pagos ni reservaciones (se ejecuta una sola vez).
+    $c->exec("CREATE TABLE IF NOT EXISTS migraciones (nombre VARCHAR(100) PRIMARY KEY, fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+    $hecha = $c->prepare("SELECT 1 FROM migraciones WHERE nombre = ?");
+    $hecha->execute(['limpieza-inicial-2026-12']);
+    if (!$hecha->fetchColumn()) {
+        $c->exec("SET FOREIGN_KEY_CHECKS = 0");
+        foreach (['detalle_orden', 'pagos', 'ordenes', 'reservaciones'] as $tabla) $c->exec("TRUNCATE TABLE `$tabla`");
+        $c->exec("SET FOREIGN_KEY_CHECKS = 1");
+        $c->exec("UPDATE mesas SET estado = 'Disponible'");
+        $c->prepare("INSERT INTO migraciones (nombre) VALUES (?)")->execute(['limpieza-inicial-2026-12']);
+        echo "CLEAN-OK\n";
+    }
 } catch (Throwable $e) {
     echo "INIT-FAIL " . $e->getMessage() . "\n";
 }

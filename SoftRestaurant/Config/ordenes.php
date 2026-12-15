@@ -106,11 +106,6 @@ function cambiarEstadoOrden(PDO $db): void {
     redirigir('ordenes', 'Esa acción no es válida para el estado actual de la orden.', 'error');
 }
 
-function emojiCategoria(?string $categoria): string {
-    $mapa = ['Entradas' => '🥑', 'Platos fuertes' => '🍽️', 'Postres' => '🍮', 'Bebidas' => '🥤'];
-    return $mapa[$categoria ?? ''] ?? '🍴';
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accionOrden = $_POST['accion'] ?? '';
     if ($vista === 'menu' && $accionOrden === 'crear_orden') crearOrden($conexion);
