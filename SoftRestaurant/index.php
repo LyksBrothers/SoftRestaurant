@@ -1,11 +1,16 @@
 <?php
 require_once __DIR__ . '/Config/conexion.php';
 
-$vistasPermitidas = ['inicio', 'reservaciones', 'mesas', 'menu', 'caja', 'resumen', 'actividad'];
+$vistasPermitidas = ['inicio', 'reservaciones', 'mesas', 'menu', 'caja', 'ordenes', 'resumen', 'actividad'];
 $vista = $_GET['vista'] ?? 'inicio';
 if (!in_array($vista, $vistasPermitidas, true)) $vista = 'inicio';
 $mensaje = '';
 $tipoMensaje = 'success';
+if (isset($_GET['mensaje'])) {
+    $mensaje = (string) $_GET['mensaje'];
+    $tipoMensaje = ($_GET['tipo'] ?? '') === 'error' ? 'error' : 'success';
+}
+$mesaElegida = filter_input(INPUT_GET, 'mesa', FILTER_VALIDATE_INT) ?: 0;
 $edicion = ['id_reservacion' => '', 'nombre_cliente' => '', 'telefono' => '', 'fecha_reservacion' => '', 'hora_reservacion' => '', 'personas' => 1, 'id_mesa' => ''];
 
 function volverConMensaje(string $texto, string $tipo = 'success'): void {
@@ -63,7 +68,7 @@ if ($vista === 'mesas') {
     $mesasVista = $conexion->query('SELECT * FROM mesas ORDER BY numero_mesa')->fetchAll();
 }
 if ($vista === 'menu') {
-    $platillos = $conexion->query('SELECT m.*, c.nombre_categoria FROM menu m LEFT JOIN categorias c ON c.id_categoria = m.id_categoria ORDER BY m.nombre')->fetchAll();
+    $platillos = $conexion->query('SELECT m.*, c.nombre_categoria FROM menu m LEFT JOIN categorias c ON c.id_categoria = m.id_categoria ORDER BY c.id_categoria, m.nombre')->fetchAll();
 }
 if ($vista === 'caja') {
     $caja = $conexion->query("SELECT COUNT(*) AS pagos, COALESCE(SUM(total), 0) AS total FROM pagos WHERE DATE(fecha_pago) = CURDATE()")->fetch();
@@ -75,6 +80,7 @@ if ($vista === 'resumen') {
 if ($vista === 'actividad') {
     $actividadReservas = $conexion->query("SELECT nombre_cliente, fecha_creacion, estado FROM reservaciones ORDER BY fecha_creacion DESC LIMIT 5")->fetchAll();
 }
+require_once __DIR__ . '/Config/ordenes.php';
 ?>
 <!doctype html>
 <html lang="es-MX">
@@ -87,7 +93,7 @@ if ($vista === 'actividad') {
 <body>
   <header class="topbar">
     <a class="brand" href="index.php"><span class="brand-mark">S</span><span>Soft<span>Restaurant</span></span></a>
-    <nav class="main-nav"><a class="<?= $vista === 'inicio' ? 'active' : '' ?>" href="index.php">Inicio</a><a class="<?= $vista === 'reservaciones' ? 'active' : '' ?>" href="index.php?vista=reservaciones">Reservaciones</a><a class="<?= $vista === 'mesas' ? 'active' : '' ?>" href="index.php?vista=mesas">Mesas</a><a class="<?= $vista === 'menu' ? 'active' : '' ?>" href="index.php?vista=menu">Menú</a><a class="<?= $vista === 'caja' ? 'active' : '' ?>" href="index.php?vista=caja">Caja</a></nav>
+    <nav class="main-nav"><a class="<?= $vista === 'inicio' ? 'active' : '' ?>" href="index.php">Inicio</a><a class="<?= $vista === 'reservaciones' ? 'active' : '' ?>" href="index.php?vista=reservaciones">Reservaciones</a><a class="<?= $vista === 'mesas' ? 'active' : '' ?>" href="index.php?vista=mesas">Mesas</a><a class="<?= $vista === 'menu' ? 'active' : '' ?>" href="index.php?vista=menu">Menú</a><a class="<?= $vista === 'ordenes' ? 'active' : '' ?>" href="index.php?vista=ordenes">Órdenes</a><a class="<?= $vista === 'caja' ? 'active' : '' ?>" href="index.php?vista=caja">Caja</a></nav>
     <a class="profile-button" href="index.php"><span class="avatar">A</span><span class="profile-name">Administración</span></a>
   </header>
   <?php if ($vista === 'reservaciones'): ?>
@@ -111,10 +117,12 @@ if ($vista === 'actividad') {
       </section>
     </main>
   <?php elseif ($vista === 'mesas'): ?>
-    <main class="page-content simple-page"><p class="eyebrow">OPERACIÓN</p><h1>Mesas</h1><p class="welcome-copy">Consulta el estado actual de las mesas.</p><section class="simple-panel"><?php if (!$mesasVista): ?><p class="empty-state">Aún no hay mesas registradas. Agrega mesas desde tu base de datos para poder asignarlas a reservaciones.</p><?php else: ?><?php foreach ($mesasVista as $mesa): ?><article class="simple-item"><strong>Mesa <?= htmlspecialchars((string) $mesa['numero_mesa']) ?></strong><span><?= htmlspecialchars($mesa['capacidad']) ?> personas</span><small class="status <?= strtolower($mesa['estado']) ?>"><?= htmlspecialchars($mesa['estado']) ?></small></article><?php endforeach; ?><?php endif; ?></section>
+    <main class="page-content simple-page"><p class="eyebrow">OPERACIÓN</p><h1>Mesas</h1><p class="welcome-copy">Consulta el estado actual de las mesas.</p><section class="simple-panel"><?php if (!$mesasVista): ?><p class="empty-state">Aún no hay mesas registradas. Agrega mesas desde tu base de datos para poder asignarlas a reservaciones.</p><?php else: ?><?php foreach ($mesasVista as $mesa): ?><article class="simple-item"><strong>Mesa <?= htmlspecialchars((string) $mesa['numero_mesa']) ?></strong><span><?= htmlspecialchars($mesa['capacidad']) ?> personas</span><small class="status <?= strtolower($mesa['estado']) ?>"><?= htmlspecialchars($mesa['estado']) ?></small><a class="secondary-button" href="index.php?vista=menu&mesa=<?= (int) $mesa['id_mesa'] ?>">Pedir platillos</a></article><?php endforeach; ?><?php endif; ?></section>
     </main>
   <?php elseif ($vista === 'menu'): ?>
-    <main class="page-content simple-page"><p class="eyebrow">CATÁLOGO</p><h1>Menú</h1><p class="welcome-copy">Platillos disponibles en el restaurante.</p><section class="simple-panel"><?php if (!$platillos): ?><p class="empty-state">Aún no hay platillos registrados.</p><?php else: ?><?php foreach ($platillos as $platillo): ?><article class="simple-item"><div><strong><?= htmlspecialchars($platillo['nombre']) ?></strong><p><?= htmlspecialchars((string) $platillo['nombre_categoria']) ?></p></div><span>$<?= number_format((float) $platillo['precio'], 2) ?></span><small><?= $platillo['disponible'] ? 'Disponible' : 'No disponible' ?></small></article><?php endforeach; ?><?php endif; ?></section></main>
+    <?php include __DIR__ . '/vistas/menu.php'; ?>
+  <?php elseif ($vista === 'ordenes'): ?>
+    <?php include __DIR__ . '/vistas/ordenes.php'; ?>
   <?php elseif ($vista === 'caja'): ?>
     <main class="page-content simple-page"><p class="eyebrow">RESUMEN</p><h1>Caja</h1><p class="welcome-copy">Corte correspondiente al día de hoy.</p><section class="cash-summary"><span>Pagos de hoy<strong><?= htmlspecialchars((string) $caja['pagos']) ?></strong></span><span>Total de hoy<strong>$<?= number_format((float) $caja['total'], 2) ?></strong></span></section></main>
   <?php elseif ($vista === 'resumen'): ?>
