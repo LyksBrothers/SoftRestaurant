@@ -144,6 +144,6 @@ require_once __DIR__ . '/Config/inicio.php';
     </main>
     <div class="toast" role="status" aria-live="polite"></div><script src="script.js"></script>
   <?php endif; ?>
-  <footer class="site-footer">José Pablo López Donjuan</footer>
+  <?php if ($vista === 'inicio'): ?><footer class="site-footer">José Pablo López Donjuan</footer><?php endif; ?>
 </body>
 </html>

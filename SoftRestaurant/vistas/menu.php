@@ -7,7 +7,7 @@
     <div class="menu-catalog">
       <?php foreach ($categoriasMenu as $categoria => $items): ?>
         <section class="menu-category">
-          <h2><?= emojiCategoria($categoria) ?> <?= htmlspecialchars($categoria) ?></h2>
+          <h2><?= htmlspecialchars($categoria) ?></h2>
           <div class="dish-grid">
             <?php foreach ($items as $p): $disponible = (bool) $p['disponible']; ?>
               <article class="dish-card <?= $disponible ? '' : 'is-unavailable' ?>" data-id="<?= (int) $p['id_platillo'] ?>" data-nombre="<?= htmlspecialchars($p['nombre']) ?>" data-precio="<?= htmlspecialchars((string) $p['precio']) ?>">
