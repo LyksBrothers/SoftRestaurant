@@ -117,3 +117,11 @@ h1 span { color: var(--orange); }
 .badge.pagada { background: #e8f5ec; color: #256e3c; }
 .badge.cancelada { background: #ffebe8; color: #a53d2b; }
 @media (max-width: 860px) { .menu-layout { grid-template-columns: 1fr; } .order-panel { position: static; } }
+
+/* Pie de página y estado vacío de actividad */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > main, body > .page-content { flex: 1 0 auto; }
+.site-footer { margin-top: auto; padding: 22px 24px; border-top: 1px solid var(--line); background: rgba(255, 253, 248, .9); color: var(--muted); font-size: 13px; font-weight: 600; text-align: center; }
+.activity-empty { margin: 0; padding: 24px 0; }
+.activity-empty a { color: var(--orange-dark); }
+@media (max-width: 1000px) { .main-nav { gap: 16px; margin-left: 20px; } .profile-name { display: none; } }
